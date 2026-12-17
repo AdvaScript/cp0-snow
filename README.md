@@ -1,5 +1,9 @@
 # Snow for Cardputer Zero
 
+<img src="screenshots/santa.png" width="640" alt="Snow and Santa flying over the Store, CLI and Python icons on a Cardputer Zero">
+
+[Download the USB installer](https://github.com/AdvaScript/cp0-snow/releases/download/v1.2.0/Snow-1.2.0-USB.zip) · [All releases](https://github.com/AdvaScript/cp0-snow/releases)
+
 Snow falls across the home carousel and drifts in the opposite direction when you scroll. A pixel-art sleigh with three reindeer crosses the top of the screen between the clock and the icons.
 
 ![Snow settings](screenshots/settings.png) ![Snow presets](screenshots/presets.png)
@@ -12,7 +16,7 @@ Snow adds a user-service drop-in that sets LD_PRELOAD for APPLaunch. It leaves t
 
 ## Install
 
-Download the USB ZIP from [Releases](../../releases), extract it, and connect one device with root ADB enabled. Return to the carousel. Put [ADB](https://developer.android.com/tools/releases/platform-tools) on your PATH.
+Download the USB ZIP from [Releases](https://github.com/AdvaScript/cp0-snow/releases), extract it, and connect one device with root ADB enabled. Return to the carousel. Put [ADB](https://developer.android.com/tools/releases/platform-tools) on your PATH.
 
 - **Windows** — run `Install.cmd`.
 - **Linux or macOS** — run `sh install.sh` from the extracted Snow folder.

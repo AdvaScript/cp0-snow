@@ -13,7 +13,7 @@
     "license": "MIT",
     "source_repo": "https://github.com/AdvaScript/cp0-snow",
     "icon": "store-icon.png",
-    "screenshots": ["screenshots/settings.png", "screenshots/presets.png", "screenshots/manage.png", "screenshots/confirm.png"],
+    "screenshots": ["screenshots/santa.png", "screenshots/normal.png", "screenshots/settings.png", "screenshots/presets.png", "screenshots/manage.png", "screenshots/confirm.png"],
     "locales": {"uk": {"title": "Сніг", "summary": "Снігопад і піксельні сани Санти на головному екрані."}},
     "permissions": {
       "camera": false, "microphone": false, "imu": false, "network": false,
