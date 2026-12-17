@@ -1,0 +1,8 @@
+Package: cp0-snow
+Version: 1.2.0
+Section: utils
+Priority: optional
+Architecture: arm64
+Depends: libc6 (>= 2.34), applaunch (= 0.6.111)
+Maintainer: AdvaScript <AdvaScript@users.noreply.github.com>
+Description: Snowfall and live settings for Cardputer Zero home carousel

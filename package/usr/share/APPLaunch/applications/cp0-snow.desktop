@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Snow
+Exec=/usr/lib/cp0-snow/settings
+Icon=share/images/cp0-snow.png
+Terminal=false
+Categories=Utility;
+StartupNotify=false
