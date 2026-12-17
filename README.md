@@ -1,16 +1,24 @@
 # Snow for Cardputer Zero
 
-<img src="screenshots/santa.png" width="640" alt="Snow and Santa flying over the Store, CLI and Python icons on a Cardputer Zero">
+<img src="screenshots/gift.png" width="640" alt="Snow with a gift, holiday lights and a candy-striped battery on a Cardputer Zero">
 
-[Download the USB installer](https://github.com/AdvaScript/cp0-snow/releases/download/v1.2.1/Snow-1.2.1-USB.zip) · [All releases](https://github.com/AdvaScript/cp0-snow/releases)
+[Download the USB installer](https://github.com/AdvaScript/cp0-snow/releases/download/v1.3.0/Snow-1.3.0-USB.zip) · [All releases](https://github.com/AdvaScript/cp0-snow/releases)
 
 Snow falls across the home carousel and drifts in the opposite direction when you scroll. A pixel-art sleigh with three reindeer crosses the top of the screen between the clock and the icons.
 
-![Snow settings](screenshots/settings.png) ![Snow presets](screenshots/presets.png)
+![Snow settings](screenshots/settings.png) ![Christmas decor](screenshots/decor.png)
+
+## Christmas Update
+
+Press **D** in Snow for seven independent switches. Change a switch with Z/C and save with Enter. Store becomes a wrapped gift. The lid lifts on selection and when you hold Enter. The original artwork stays on disk. Lights shimmer along the top, a tree twinkles on the left and a snowman occasionally peeks in from the right.
+
+![Charging preview](screenshots/power.png)
+
+Press **P** to preview the wave and **Esc** to return. The renderer checks the BQ27220 battery status and USB device state. A new power connection sends a blue pulse from the right edge for 2.1 seconds. The pulse can wait up to 30 seconds for the carousel if you leave the home screen. It does not wake the device. On a connected USB host the stripes slow down at 100%. The standard low-battery indicator takes priority below 3%. A power-only cable may not register at full charge when the gauge reports no charging and there is no USB data connection.
 
 ## Compatibility
 
-Snow 1.2.1 targets **M5Stack Cardputer Zero, Debian arm64, APPLaunch 0.6.111** and the standard 320 × 170 RGB565 layout. The USB installer checks the launcher version before installation. ESP32 Cardputer and ADV devices are unsupported.
+Snow 1.3.0 targets **M5Stack Cardputer Zero, Debian arm64, APPLaunch 0.6.111** and the standard 320 × 170 RGB565 layout. The USB installer checks the launcher version before installation. ESP32 Cardputer and ADV devices are unsupported.
 
 Activation adds a user-service drop-in that sets LD_PRELOAD for APPLaunch. It leaves the launcher executable intact. The module intercepts the LCD mapping and full-frame writes, keeps a clean frame and uses a separate rendering thread. It identifies the home carousel from the slider and arrow. Other layouts, display extensions and preload settings may conflict. Effects pause when you leave the carousel or lock the device.
 
@@ -21,7 +29,7 @@ Download the USB ZIP from [Releases](https://github.com/AdvaScript/cp0-snow/rele
 - **Windows** — run `Install.cmd`.
 - **Linux or macOS** — run `sh install.sh` from the extracted Snow folder.
 
-The installer restarts APPLaunch. Open **Snow** on the carousel. If installing a local Debian package on the device, run `sudo apt install ./cp0-snow_1.2.1_arm64.deb` and open Snow.
+The installer restarts APPLaunch. Open **Snow** on the carousel. If installing a local Debian package on the device, run `sudo apt install ./cp0-snow_1.3.0_arm64.deb` and open Snow.
 
 **Store and standalone DEB installation** — Open Snow and press Enter on the Enable Snow screen. Esc cancels. Activation creates only `~/.config/systemd/user/APPLaunch.service.d/cp0-snow.conf` for your account and restarts APPLaunch. The USB installer performs this step for you. Direct removal via a package manager may leave an inactive reference to the optional environment file. Reboot after direct removal.
 
@@ -36,6 +44,8 @@ The installer restarts APPLaunch. Open **Snow** on the carousel. If installing a
 | Enter | Save and return to the launcher |
 | Esc | Discard edits or back out of a dialog |
 | R | Restore the Soft snow preset |
+| D | Enter or leave Christmas decor |
+| P | Show or replay the effects preview |
 | M | Open Manage Snow |
 
 English is the default. Ukrainian is available in the first row. Both fonts are embedded. Upgrades preserve the selected language.

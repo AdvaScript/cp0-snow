@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross zip
+      - run: gcc -O1 -fsanitize=address,undefined tests/holiday.c -lm -o /tmp/test-snow && /tmp/test-snow
       - run: sh release.sh
       - uses: actions/upload-artifact@v4
         with:

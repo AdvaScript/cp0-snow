@@ -1,4 +1,5 @@
 #include "font.h"
+#include "holiday.h"
 #include "link.h"
 #include "santa.h"
 #include "snow.h"
@@ -69,15 +70,33 @@ static void label(int x, int y, const char *s, int col, int big, int right) {
     x += a[0];
   }
 }
-static const int order[N + 1] = {LANG,  AUTO,  ON,    SANTA, LOW,   HIGH,  -1,
-                                 COUNT, SPEED, SIZE,  ALPHA, TINT,  STYLE, WIND,
-                                 SWAY,  SHIFT, GLIDE, DEPTH, GUARD, FPS};
+static const int order[] = {LANG, AUTO,  ON,    -2,    SANTA, LOW,   HIGH,
+                            -1,   COUNT, SPEED, SIZE,  ALPHA, TINT,  STYLE,
+                            WIND, SWAY,  SHIFT, GLIDE, DEPTH, GUARD, FPS};
+static const int holiday[] = {GIFT, BOUNCE, LIGHTS, TREE, MAN, CANDY, WAVE};
+static int decor, previous, preview, battery = -1;
+static double previewStart;
+static int rows(void) {
+  return decor ? sizeof holiday / sizeof(int) : sizeof order / sizeof(int);
+}
+static int item(int i) { return decor ? holiday[i] : order[i]; }
+static void switchMenu(void) {
+  if (decor) {
+    focus = previous;
+    decor = 0;
+  } else {
+    previous = focus;
+    focus = 0;
+    decor = 1;
+  }
+}
 static const char *uk[N] = {
-    "Ефект зараз",  "Сніжинки",       "Швидкість",  "Розмір",
-    "Непрозорість", "Колір",          "Форма",      "Вітер",
-    "Коливання",    "Зсув",           "Ковзання",   "Глибина",
-    "На іконках",   "Частота кадрів", "Автозапуск", "Санта",
-    "Пауза від",    "Пауза до",       "Мова"};
+    "Ефект зараз",  "Сніжинки",  "Швидкість",  "Розмір",         "Непрозорість",
+    "Колір",        "Форма",     "Вітер",      "Коливання",      "Зсув",
+    "Ковзання",     "Глибина",   "На іконках", "Частота кадрів", "Автозапуск",
+    "Санта",        "Пауза від", "Пауза до",   "Мова",           "Подарунок",
+    "Гірлянда",     "Ялинка",    "Сніговик",   "Батарея",        "Хвиля заряду",
+    "Рух подарунка"};
 static const char *uaColors[] = {"Крига", "Білий",   "Небо",  "М'ята",
                                  "Бузок", "Рожевий", "Золото"};
 static const char *uaStyles[] = {"Суміш", "Зірки", "Цятки"};
@@ -176,6 +195,30 @@ static void actions(int ua) {
 }
 static void render(void) {
   int ua = opt[LANG];
+  static double check;
+  if ((preview || decor) && seconds() >= check) {
+    battery = number(GAUGE "capacity");
+    check = seconds() + 2;
+  }
+  if (preview) {
+    double t = seconds() - previewStart;
+    box(0, 0, W, H, 0x020910);
+    draw(screen, seconds(), 21, 137);
+    scenery(screen, t);
+    if (opt[GIFT])
+      gift(screen, 128, 58 - (opt[BOUNCE] ? fabs(sin(t * 5)) * 4 : 0), 64,
+           opt[BOUNCE] ? 8 * fmax(0, sin(t * 4)) : 0);
+    if (opt[SANTA])
+      flight(screen, t, 22);
+    if (opt[CANDY])
+      candy(screen, t, battery, 279, 2);
+    if (opt[WAVE])
+      surge(screen, fmod(t, 4));
+    label(8, 2, ua ? "Перегляд" : "Preview", 0xa5ddff, 0, 0);
+    label(64, 148, ua ? "P повтор   Esc назад" : "P replay   Esc back",
+          0xb9e4ff, 0, 0);
+    return;
+  }
   if (dialog) {
     actions(ua);
     return;
@@ -183,33 +226,54 @@ static void render(void) {
   box(0, 0, W, H, 0x091321);
   box(0, 0, W, 48, 0x102842);
   draw(screen, seconds(), 0, 48);
-  if (opt[SANTA] && opt[ON])
-    flight(screen, 2.55 + .16 * sin(phase * 1.6), 10);
-  label(10, 6, ua ? "Сніг" : "Snow", 0xffffff, 1, 0);
-  label(10, 26, opt[ON] ? "1.2.1" : ua ? "ВИМК" : "OFF", 0x80e5ff, 0, 0);
+  if (decor) {
+    if (opt[LIGHTS])
+      lights(screen, phase, 0);
+    if (opt[GIFT])
+      gift(screen, 135, 12, 32, opt[BOUNCE] ? 4 * fmax(0, sin(phase * 4)) : 0);
+    if (opt[MAN])
+      peek(screen, 194, 15, phase);
+    if (opt[TREE])
+      pine(screen, 109, 40, phase);
+    if (opt[CANDY])
+      candy(screen, phase, battery, 260, 16);
+    label(9, 15, ua ? "Декор" : "Decor", 0xffffff, 1, 0);
+  } else {
+    if (opt[SANTA] && opt[ON])
+      flight(screen, 2.55 + .16 * sin(phase * 1.6), 10);
+    label(10, 6, ua ? "Сніг" : "Snow", 0xffffff, 1, 0);
+    label(10, 26, opt[ON] ? "1.3.0" : ua ? "ВИМК" : "OFF", 0x80e5ff, 0, 0);
+  }
   char s[64];
-  snprintf(s, sizeof s, "%02d / %02d", focus + 1, N + 1);
-  label(310, 15, s, 0xb6dcfa, 0, 1);
+  snprintf(s, sizeof s, "%02d / %02d", focus + 1, rows());
+  if (!decor)
+    label(310, 15, s, 0xb6dcfa, 0, 1);
   for (int row = 0; row < 4; row++) {
     int i = focus - 1;
     if (i < 0)
       i = 0;
-    if (i > N - 3)
-      i = N - 3;
+    if (i > rows() - 4)
+      i = rows() - 4;
     i += row;
     int y = 50 + row * 24, sel = i == focus;
     if (sel) {
       box(5, y, 310, 23, 0x184470);
       box(5, y, 3, 23, 0x70edff);
     }
-    int k = order[i];
+    int k = item(i);
+    if (k == -2) {
+      label(14, y + 2, ua ? "Різдвяний декор" : "Christmas decor", 0xffdf91, 1,
+            0);
+      label(304, y + 2, "D   >", 0x80edff, 1, 1);
+      continue;
+    }
     label(14, y + 2,
           k < 0 ? (ua ? "Профіль" : "Preset") : (ua ? uk[k] : spec[k].label),
           sel ? 0xffffff : 0xb9cde2, 1, 0);
     const char *v = s;
     if (k < 0)
       v = (ua ? uaPresets : presets)[preset];
-    else if (k == ON || k == AUTO || k == SANTA) {
+    else if (k == ON || k == AUTO || k == SANTA || k >= GIFT) {
       checkbox(234, y + 4, opt[k]);
       v = "";
     } else if (k == LANG)
@@ -234,9 +298,11 @@ static void render(void) {
     }
   }
   label(9, 150,
-        fail ? (ua ? "Помилка запису   Esc вихід" : "Save failed   Esc exit")
-        : ua ? "F/X   Z/C   Enter запис   M меню   Esc"
-             : "F/X   Z/C   Enter save   M manage   Esc",
+        fail    ? (ua ? "Помилка запису   Esc вихід" : "Save failed   Esc exit")
+        : decor ? (ua ? "Z/C зміна   P показ   Esc назад"
+                      : "Z/C toggle   P preview   Esc back")
+        : ua    ? "F/X  Z/C  Enter запис  M меню  P показ"
+                : "F/X  Z/C  Enter save  M menu  P preview",
         fail ? 0xff8888 : 0x81b9da, 0, 0);
 }
 static int save(void) {
@@ -251,9 +317,12 @@ static int save(void) {
     unlink(tmp);
     return 0;
   }
-  for (int i = 0; i < N; i++)
+  for (int i = 0; i < GIFT; i++)
     fprintf(f, "%d ", opt[i]);
-  fprintf(f, "%s\n", boot);
+  fprintf(f, "%s", boot);
+  for (int i = GIFT; i < N; i++)
+    fprintf(f, " %d", opt[i]);
+  fputc(10, f);
   int bad = fflush(f) || fsync(fd);
   if (fclose(f) || bad || rename(tmp, cfg)) {
     unlink(tmp);
@@ -378,6 +447,23 @@ int main(int argc, char **argv) {
         }
         continue;
       }
+      if (k == KEY_P && e.value == 1) {
+        preview = 1;
+        previewStart = seconds();
+        continue;
+      }
+      if (preview) {
+        if (k == KEY_ESC || k == KEY_BACKSPACE || k == KEY_ENTER)
+          preview = 0;
+        continue;
+      }
+      if (k == KEY_D || (decor && (k == KEY_ESC || k == KEY_BACKSPACE)) ||
+          (item(focus) == -2 && (k == KEY_ENTER || k == KEY_RIGHT ||
+                                 k == KEY_C || k == KEY_Z || k == KEY_LEFT))) {
+        if (e.value == 1)
+          switchMenu();
+        continue;
+      }
       if (k == KEY_M) {
         dialog = MANAGE;
         choice = 0;
@@ -391,17 +477,17 @@ int main(int argc, char **argv) {
         else
           fail = 1;
       } else if (k == KEY_F || k == KEY_UP)
-        focus = (focus + N) % (N + 1);
+        focus = (focus + rows() - 1) % rows();
       else if (k == KEY_X || k == KEY_DOWN)
-        focus = (focus + 1) % (N + 1);
+        focus = (focus + 1) % rows();
       else if (k == KEY_R)
         apply(0);
       else if (k == KEY_Z || k == KEY_LEFT || k == KEY_C || k == KEY_RIGHT) {
         int dir = (k == KEY_C || k == KEY_RIGHT) ? 1 : -1;
-        if (order[focus] < 0)
+        if (item(focus) < 0)
           apply(preset == 4 ? 0 : (preset + dir + 4) % 4);
         else {
-          int i = order[focus];
+          int i = item(focus);
           opt[i] += dir * spec[i].step;
           if (opt[i] > spec[i].max)
             opt[i] = spec[i].min;

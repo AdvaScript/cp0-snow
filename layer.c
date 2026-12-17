@@ -1,3 +1,4 @@
+#include "effects.h"
 #include "santa.h"
 #include "snow.h"
 #include <sys/random.h>
@@ -79,6 +80,10 @@ static void *animate(void *arg) {
   (void)arg;
   pthread_setname_np(pthread_self(), "snow-render");
   load();
+  Slot store = {0};
+  pthread_t power;
+  if (!pthread_create(&power, NULL, powerMonitor, NULL))
+    pthread_detach(power);
   int prev = -1, lit = 1, active = 0, dirty = 0, ours = 0;
   double next = 0, test = 0;
   for (;;) {
@@ -92,6 +97,7 @@ static void *animate(void *arg) {
       read(bell, &v, sizeof v);
     }
     now = seconds();
+    updateWire(now);
     if (now >= test) {
       int before = lit;
       lit = awake();
@@ -122,6 +128,9 @@ static void *animate(void *arg) {
         last = now;
         remaining = 0;
       }
+      store = pos >= 0 && opt[GIFT] ? findStore(clean) : (Slot){0};
+      if (pos < 0)
+        enterDown(0);
       prev = pos;
       active = pos >= 0;
     }
@@ -134,8 +143,11 @@ static void *animate(void *arg) {
     }
     memcpy(out, clean, sizeof out);
     if (active && lit && opt[ON]) {
+      present(out, store);
       draw(out, now, 21, 137);
+      scenery(out, phase);
       santa(out);
+      powerEffects(out, now);
     }
     next = now + 1. / opt[FPS];
     ssize_t n;

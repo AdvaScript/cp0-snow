@@ -1,4 +1,4 @@
-SNOW 1.2.1  |  Cardputer Zero
+SNOW 1.3.0  |  Cardputer Zero
 
 Requires Debian arm64, APPLaunch 0.6.111 running as a user service,
 320 x 170 RGB565 LCD, and root ADB over USB. Not for ESP32 or ADV.
@@ -17,6 +17,11 @@ Language switches between English (default) and Ukrainian.
 Autostart controls the next boot. Active now controls this boot.
 Santa flies after a random pause in the selected range (5 to 600 seconds).
 The timer pauses away from the home screen. Matching limits fix the interval.
+
+Press D for Christmas decorations. Toggle gift, lid animation, fairy lights,
+tree, snowman, candy battery and power wave independently. Enter saves.
+Press P for a preview, then Esc to return. On the carousel a detected
+power connection triggers the wave once. The low battery warning takes priority.
 
 Press M to manage Snow. Disable effects saves the current choices and
 turns off both Active now and Autostart. Re-enable both to restore them.

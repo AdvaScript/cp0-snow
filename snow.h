@@ -49,6 +49,13 @@ enum {
   LOW,
   HIGH,
   LANG,
+  GIFT,
+  LIGHTS,
+  TREE,
+  MAN,
+  CANDY,
+  WAVE,
+  BOUNCE,
   N
 };
 static const struct {
@@ -63,7 +70,10 @@ static const struct {
              {"Dim on icons", 0, 100, 5, 65}, {"Frame rate", 10, 50, 2, 30},
              {"Autostart", 0, 1, 1, 1},       {"Santa", 0, 1, 1, 1},
              {"Min. pause", 5, 600, 5, 45},   {"Max. pause", 5, 600, 5, 120},
-             {"Language", 0, 1, 1, 0}};
+             {"Language", 0, 1, 1, 0},        {"Store gift", 0, 1, 1, 1},
+             {"Fairy lights", 0, 1, 1, 1},    {"Tree", 0, 1, 1, 1},
+             {"Snowman", 0, 1, 1, 1},         {"Candy battery", 0, 1, 1, 1},
+             {"Power wave", 0, 1, 1, 1},      {"Gift motion", 0, 1, 1, 1}};
 static int opt[N];
 static void defaults(void) {
   for (int i = 0; i < N; i++)
@@ -83,18 +93,24 @@ static void load(void) {
   if (!f)
     return;
   int v[N], i;
-  for (i = 0; i < N; i++)
+  for (i = 0; i < GIFT; i++)
     if (fscanf(f, "%d", v + i) != 1 || v[i] < spec[i].min || v[i] > spec[i].max)
       break;
   if (i == AUTO) {
     memcpy(opt, v, AUTO * sizeof(int));
     opt[AUTO] = opt[ON];
   }
-  if (i == N && v[LOW] <= v[HIGH]) {
-    memcpy(opt, v, sizeof v);
+  if (i == GIFT && v[LOW] <= v[HIGH]) {
+    memcpy(opt, v, GIFT * sizeof(int));
     char saved[37] = {0};
     if (fscanf(f, "%36s", saved) != 1 || strcmp(saved, boot))
       opt[ON] = opt[AUTO];
+    for (i = GIFT; i < N; i++) {
+      int value;
+      if (fscanf(f, "%d", &value) != 1 || value < 0 || value > 1)
+        break;
+      opt[i] = value;
+    }
   }
   fclose(f);
 }

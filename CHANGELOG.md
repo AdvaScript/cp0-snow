@@ -1,3 +1,10 @@
+# Snow 1.3.0 — Christmas Update
+
+- Added a wrapped Store gift, animated lid, fairy lights, tree and snowman.
+- Added an animated red and white battery with percentage and an edge wave on power connection.
+- Press D to customize decorations and P to preview the wave.
+- Existing Snow settings and the original Store artwork are preserved.
+
 # Snow 1.2.1
 
 - The Debian package now keeps its integration files in its own directory. Open Snow and confirm activation to enable the module for your account.
