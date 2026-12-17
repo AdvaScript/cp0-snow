@@ -1,5 +1,5 @@
 Package: cp0-snow
-Version: 1.2.0
+Version: 1.2.1
 Section: utils
 Priority: optional
 Architecture: arm64

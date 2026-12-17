@@ -1,3 +1,9 @@
+# Snow 1.2.1
+
+- The Debian package now keeps its integration files in its own directory. Open Snow and confirm activation to enable the module for your account.
+- The USB installer activates Snow for the current launcher user.
+- Added real home screen screenshots and a recording from Cardputer Zero.
+
 # Snow 1.2.0
 
 - Press M to disable both effects and autostart or uninstall Snow.

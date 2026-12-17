@@ -2,7 +2,7 @@
 
 <img src="screenshots/santa.png" width="640" alt="Snow and Santa flying over the Store, CLI and Python icons on a Cardputer Zero">
 
-[Download the USB installer](https://github.com/AdvaScript/cp0-snow/releases/download/v1.2.0/Snow-1.2.0-USB.zip) · [All releases](https://github.com/AdvaScript/cp0-snow/releases)
+[Download the USB installer](https://github.com/AdvaScript/cp0-snow/releases/download/v1.2.1/Snow-1.2.1-USB.zip) · [All releases](https://github.com/AdvaScript/cp0-snow/releases)
 
 Snow falls across the home carousel and drifts in the opposite direction when you scroll. A pixel-art sleigh with three reindeer crosses the top of the screen between the clock and the icons.
 
@@ -10,9 +10,9 @@ Snow falls across the home carousel and drifts in the opposite direction when yo
 
 ## Compatibility
 
-Snow 1.2.0 targets **M5Stack Cardputer Zero, Debian arm64, APPLaunch 0.6.111** and the standard 320 × 170 RGB565 layout. The USB installer checks the launcher version before installation. ESP32 Cardputer and ADV devices are unsupported.
+Snow 1.2.1 targets **M5Stack Cardputer Zero, Debian arm64, APPLaunch 0.6.111** and the standard 320 × 170 RGB565 layout. The USB installer checks the launcher version before installation. ESP32 Cardputer and ADV devices are unsupported.
 
-Snow adds a user-service drop-in that sets LD_PRELOAD for APPLaunch. It leaves the launcher executable intact. The module intercepts the LCD mapping and full-frame writes, keeps a clean frame and uses a separate rendering thread. It identifies the home carousel from the slider and arrow. Other layouts, display extensions and preload settings may conflict. Effects pause when you leave the carousel or lock the device.
+Activation adds a user-service drop-in that sets LD_PRELOAD for APPLaunch. It leaves the launcher executable intact. The module intercepts the LCD mapping and full-frame writes, keeps a clean frame and uses a separate rendering thread. It identifies the home carousel from the slider and arrow. Other layouts, display extensions and preload settings may conflict. Effects pause when you leave the carousel or lock the device.
 
 ## Install
 
@@ -21,7 +21,11 @@ Download the USB ZIP from [Releases](https://github.com/AdvaScript/cp0-snow/rele
 - **Windows** — run `Install.cmd`.
 - **Linux or macOS** — run `sh install.sh` from the extracted Snow folder.
 
-The installer restarts APPLaunch. Open **Snow** on the carousel. If installing a local Debian package on the device, run `sudo apt install ./cp0-snow_1.2.0_arm64.deb` and reboot to load the service drop-in.
+The installer restarts APPLaunch. Open **Snow** on the carousel. If installing a local Debian package on the device, run `sudo apt install ./cp0-snow_1.2.1_arm64.deb` and open Snow.
+
+**Store and standalone DEB installation** — Open Snow and press Enter on the Enable Snow screen. Esc cancels. Activation creates only `~/.config/systemd/user/APPLaunch.service.d/cp0-snow.conf` for your account and restarts APPLaunch. The USB installer performs this step for you. Direct removal via a package manager may leave an inactive reference to the optional environment file. Reboot after direct removal.
+
+![Activation](screenshots/enable.png)
 
 ## Controls
 

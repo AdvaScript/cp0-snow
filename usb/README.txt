@@ -1,4 +1,4 @@
-SNOW 1.2.0  |  Cardputer Zero
+SNOW 1.2.1  |  Cardputer Zero
 
 Requires Debian arm64, APPLaunch 0.6.111 running as a user service,
 320 x 170 RGB565 LCD, and root ADB over USB. Not for ESP32 or ADV.
@@ -25,7 +25,7 @@ Removal keeps ~/.cp0-snow and restarts APPLaunch. If passwordless sudo
 is unavailable, use Remove.cmd or sh remove.sh over USB instead.
 If the launcher cannot start, run adb shell dpkg -r cp0-snow and reboot.
 
-The package loads a shared library in the APPLaunch user service with
+The USB installer activates a per-user module which loads a shared library in the APPLaunch user service with
 LD_PRELOAD. The original launcher binary is unchanged. Custom themes and
 other display modules may interfere. Tested via Linux on a modified
 APPLaunch 0.6.111 build. Windows, macOS and stock firmware are unverified.

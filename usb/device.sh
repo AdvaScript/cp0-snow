@@ -8,9 +8,11 @@ uid=$(stat -c %u "/proc/$pid")
 user=$(id -nu "$uid")
 ctl(){ runuser -u "$user" -- env XDG_RUNTIME_DIR="/run/user/$uid" systemctl --user "$@"; }
 [ "$(ctl show APPLaunch -p MainPID --value)" = "$pid" ] || die "Unexpected launcher service."
+module(){ runuser -u "$user" -- env XDG_RUNTIME_DIR="/run/user/$uid" /usr/lib/cp0-snow/settings "$1"; }
 restart(){ ctl daemon-reload && ctl restart APPLaunch; }
 case "$1" in
 remove)
+ module --unlink || true
  dpkg -r cp0-snow
  restart
  echo "Snow removed. Preferences kept."
@@ -27,12 +29,13 @@ case "$(ctl show APPLaunch -p Environment --value)" in
 esac
 cd "$2"
 dpkg-deb -x snow.deb check
-for file in check/usr/lib/cp0-snow/*; do
+for file in check/usr/lib/cp0-snow/settings check/usr/lib/cp0-snow/snow.so; do
  result=$(ldd -r "$file" 2>&1) || die "$result"
  case "$result" in *"not found"*|*"undefined symbol"*) die "$result";; esac
 done
 dpkg -i snow.deb
-if restart; then
+ctl daemon-reload
+if module --enable && restart; then
  sleep 6
  pid=$(ctl show APPLaunch -p MainPID --value)
  if [ "$pid" -gt 0 ] && grep -qsx snow-render /proc/"$pid"/task/*/comm && [ "$(ctl show APPLaunch -p NRestarts --value)" = 0 ]; then
@@ -41,6 +44,7 @@ if restart; then
  fi
 fi
 echo "Launcher check failed. Removing Snow."
+module --unlink || true
 dpkg -r cp0-snow
 restart
 exit 1

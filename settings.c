@@ -1,4 +1,5 @@
 #include "font.h"
+#include "link.h"
 #include "santa.h"
 #include "snow.h"
 #include <linux/input.h>
@@ -92,9 +93,41 @@ static void checkbox(int x, int y, int checked) {
       box(x + 5 + i, y + 9 - i, 2, 2, 0x95ffcf);
   }
 }
-enum { EDIT, MANAGE, CONFIRM, ERROR_REMOVE, BUSY, REBOOT };
+enum {
+  EDIT,
+  MANAGE,
+  CONFIRM,
+  ERROR_REMOVE,
+  BUSY,
+  REBOOT,
+  SETUP,
+  LINK,
+  LINKFAIL
+};
 static int dialog, choice;
 static void actions(int ua) {
+  if (dialog >= SETUP) {
+    box(0, 0, W, H, 0x091321);
+    box(0, 0, W, 36, 0x102842);
+    label(12, 8, ua ? "Підключити Сніг?" : "Enable Snow?", 0xffffff, 1, 0);
+    if (dialog == LINKFAIL) {
+      label(12, 56, ua ? "Помилка підключення" : "Could not enable Snow",
+            0xffaf93, 1, 0);
+      label(12, 110, "Esc", 0xb9cde2, 1, 0);
+      return;
+    }
+    label(12, 48,
+          ua ? "Модуль для вашого APPLaunch" : "Load Snow in your APPLaunch",
+          0xb9cde2, 1, 0);
+    label(12, 71, ua ? "через LD_PRELOAD." : "session with LD_PRELOAD.",
+          0xb9cde2, 1, 0);
+    label(12, 99, ua ? "Меню перезапуститься." : "The launcher will restart.",
+          0xb9cde2, 1, 0);
+    label(12, 139,
+          ua ? "Enter увімкнути     Esc вихід" : "Enter enable     Esc cancel",
+          0x80edff, 1, 0);
+    return;
+  }
   const char *title[] = {"",
                          "Manage Snow",
                          "Uninstall Snow?",
@@ -153,7 +186,7 @@ static void render(void) {
   if (opt[SANTA] && opt[ON])
     flight(screen, 2.55 + .16 * sin(phase * 1.6), 10);
   label(10, 6, ua ? "Сніг" : "Snow", 0xffffff, 1, 0);
-  label(10, 26, opt[ON] ? "1.2.0" : ua ? "ВИМК" : "OFF", 0x80e5ff, 0, 0);
+  label(10, 26, opt[ON] ? "1.2.1" : ua ? "ВИМК" : "OFF", 0x80e5ff, 0, 0);
   char s[64];
   snprintf(s, sizeof s, "%02d / %02d", focus + 1, N + 1);
   label(310, 15, s, 0xb6dcfa, 0, 1);
@@ -244,7 +277,13 @@ static int keyboard(void) {
   }
   return fd;
 }
-int main(void) {
+int main(int argc, char **argv) {
+  if (argc == 2 && !strcmp(argv[1], "--enable"))
+    return !integration(1);
+  if (argc == 2 && !strcmp(argv[1], "--unlink"))
+    return !integration(-1);
+  if (!integration(0))
+    dialog = SETUP;
   load();
   int original[N];
   memcpy(original, opt, sizeof opt);
@@ -294,6 +333,15 @@ int main(void) {
       if (dialog) {
         if (e.value != 1)
           continue;
+        if (dialog == SETUP || dialog == LINKFAIL) {
+          if (k == KEY_ESC || k == KEY_BACKSPACE)
+            leave = k;
+          if (dialog == SETUP && k == KEY_ENTER) {
+            dialog = LINK;
+            leave = k;
+          }
+          continue;
+        }
         if (dialog == REBOOT) {
           leave = k;
           continue;
@@ -369,6 +417,16 @@ int main(void) {
         scroll(-dir);
       }
     }
+    if (dialog == LINK) {
+      if (integration(1) &&
+          system(
+              "/usr/bin/systemctl --user daemon-reload && /usr/bin/systemctl "
+              "--user --no-block restart APPLaunch.service") == 0)
+        return 0;
+      dialog = LINKFAIL;
+      leave = 0;
+      continue;
+    }
     if (dialog != BUSY)
       return 0;
     render();
@@ -379,6 +437,7 @@ int main(void) {
         0) {
       dialog = ERROR_REMOVE;
     } else {
+      integration(-1);
       if (system(
               "/usr/bin/systemctl --user daemon-reload && /usr/bin/systemctl "
               "--user --no-block restart APPLaunch.service") == 0)
