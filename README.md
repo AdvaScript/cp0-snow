@@ -2,7 +2,7 @@
 
 <img src="screenshots/gift.png" width="640" alt="Snow with a gift, holiday lights and a candy-striped battery on a Cardputer Zero">
 
-[Download the USB installer](https://github.com/AdvaScript/cp0-snow/releases/download/v1.3.1/Snow-1.3.1-USB.zip) · [All releases](https://github.com/AdvaScript/cp0-snow/releases)
+[Latest published release](https://github.com/AdvaScript/cp0-snow/releases/latest) · [Build 1.3.1 from source](#build)
 
 Snow falls across the home carousel and drifts in the opposite direction when you scroll. A pixel-art sleigh with three reindeer crosses the top of the screen between the clock and the icons.
 
