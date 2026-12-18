@@ -1,3 +1,7 @@
+# Snow 1.3.1
+
+- Use the fuel gauge instead of the stale USB state for charging effects. Show them on the visible lock screen as well as the carousel.
+
 # Snow 1.3.0 — Christmas Update
 
 - Added a wrapped Store gift, animated lid, fairy lights, tree and snowman.

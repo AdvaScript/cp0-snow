@@ -242,7 +242,7 @@ static void render(void) {
     if (opt[SANTA] && opt[ON])
       flight(screen, 2.55 + .16 * sin(phase * 1.6), 10);
     label(10, 6, ua ? "Сніг" : "Snow", 0xffffff, 1, 0);
-    label(10, 26, opt[ON] ? "1.3.0" : ua ? "ВИМК" : "OFF", 0x80e5ff, 0, 0);
+    label(10, 26, opt[ON] ? "1.3.1" : ua ? "ВИМК" : "OFF", 0x80e5ff, 0, 0);
   }
   char s[64];
   snprintf(s, sizeof s, "%02d / %02d", focus + 1, rows());

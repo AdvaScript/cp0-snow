@@ -66,6 +66,16 @@ static int position(Frame f) {
   }
   return blue > 130 ? -1 : sum / n;
 }
+// Both stock unlock hints begin with the same gold "Press" glyphs.
+static int lockHint(Frame f) {
+  int gold = 0;
+  for (int y = 5; y <= 14; y++)
+    for (int x = 5; x < 46; x++) {
+      Pixel p = f[y][x];
+      gold += (p >> 11) >= 12 && ((p >> 5) & 63) >= 19 && (p & 31) < 4;
+    }
+  return gold > 90 && f[5][7] && f[14][7] && f[10][17] && !f[10][15];
+}
 static int awake(void) {
   char s[8] = {0};
   int fd =
@@ -89,7 +99,7 @@ static void *animate(void *arg) {
   for (;;) {
     double now = seconds();
     int wait = direct ? 250 : 10;
-    if (active && lit && opt[ON])
+    if (active && lit && opt[ON] && (active == 1 || plugged == 1))
       wait = fmin(wait, fmax(0, ceil((next - now) * 1000)));
     struct pollfd p = {bell, POLLIN, 0};
     if (poll(&p, 1, wait) > 0) {
@@ -132,7 +142,7 @@ static void *animate(void *arg) {
       if (pos < 0)
         enterDown(0);
       prev = pos;
-      active = pos >= 0;
+      active = pos >= 0 ? 1 : (lockHint(clean) ? 2 : 0);
     }
     if (!dirty && (!active || !lit || !opt[ON] || now < next))
       continue;
@@ -143,10 +153,12 @@ static void *animate(void *arg) {
     }
     memcpy(out, clean, sizeof out);
     if (active && lit && opt[ON]) {
-      present(out, store);
-      draw(out, now, 21, 137);
-      scenery(out, phase);
-      santa(out);
+      if (active == 1) {
+        present(out, store);
+        draw(out, now, 21, 137);
+        scenery(out, phase);
+        santa(out);
+      }
       powerEffects(out, now);
     }
     next = now + 1. / opt[FPS];

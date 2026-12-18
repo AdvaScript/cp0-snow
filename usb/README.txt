@@ -1,4 +1,4 @@
-SNOW 1.3.0  |  Cardputer Zero
+SNOW 1.3.1  |  Cardputer Zero
 
 Requires Debian arm64, APPLaunch 0.6.111 running as a user service,
 320 x 170 RGB565 LCD, and root ADB over USB. Not for ESP32 or ADV.

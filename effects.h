@@ -1,6 +1,6 @@
 #pragma once
 #include "holiday.h"
-#include <glob.h>
+
 #include <linux/input.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -18,30 +18,13 @@ static int begins(const char *path, const char *prefix) {
 static void *powerMonitor(void *unused) {
   (void)unused;
   pthread_setname_np(pthread_self(), "snow-power");
-  glob_t usb = {0};
-  glob("/sys/class/udc/*/state", 0, NULL, &usb);
-  int absent = 0;
+  // The Zero's UDC can stay configured after unplugging. Follow the
+  // same fuel gauge as APPLaunch, including on the lock screen.
   for (;;) {
     int pct = number(GAUGE "capacity");
-    int powered = begins(GAUGE "status", "Charging");
-    if (pct >= 0 && pct <= 100)
-      level = pct;
-    else
-      level = -1;
-    for (size_t i = 0; i < usb.gl_pathc; i++) {
-      const char *path = usb.gl_pathv[i];
-      if (begins(path, "configured") || begins(path, "suspended") ||
-          begins(path, "addressed"))
-        powered = 1;
-    }
-    if (powered) {
-      plugged = 1;
-      absent = 0;
-    } else if (++absent >= 2) {
-      plugged = 0;
-      absent = 2;
-    }
-    usleep(400000);
+    level = (pct >= 0 && pct <= 100) ? pct : -1;
+    plugged = begins(GAUGE "status", "Charging");
+    usleep(200000);
   }
   return NULL;
 }
@@ -64,7 +47,7 @@ static void powerEffects(Frame f, double now) {
     pending = -100;
   }
   if (opt[CANDY] && p >= 3 && p <= 100)
-    candy(f, phase * (p == 100 ? .55 : 1), p, 279, 2);
+    candy(f, now, p, 279, 2);
   if (opt[WAVE])
     surge(f, now - waveStart);
 }
